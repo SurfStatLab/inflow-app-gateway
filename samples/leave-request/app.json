@@ -1,0 +1,28 @@
+{
+  "title": "Leave request",
+  "slug": "leave-request",
+  "status": "published",
+  "form": {
+    "jsonschema": "{\"type\":\"object\",\"properties\":{\"days\":{\"type\":\"integer\",\"title\":\"Days\",\"default\":1,\"minimum\":1},\"reason\":{\"type\":\"string\",\"title\":\"Reason\"}},\"required\":[\"days\"]}",
+    "jsonui": "",
+    "renderer": {
+      "type": "remote",
+      "framework": "js",
+      "code": "export default async function guest(host) {\n  const root = host.root;\n  root.innerHTML = '';\n  const wrap = document.createElement('div');\n  wrap.style.fontFamily = 'system-ui,sans-serif';\n  wrap.innerHTML = `\n    <p style=\"margin:0 0 1rem;color:#57534e\">Sample guest renderer — values are sent to the bound action.</p>\n    <label style=\"display:block;font-size:0.85rem;color:#78716c;margin-bottom:0.25rem\">Days</label>\n    <input id=\"days\" type=\"number\" min=\"1\" value=\"1\" style=\"width:100%;padding:0.5rem;border:1px solid #e7e5e4;border-radius:8px;margin-bottom:0.75rem\" />\n    <label style=\"display:block;font-size:0.85rem;color:#78716c;margin-bottom:0.25rem\">Reason</label>\n    <textarea id=\"reason\" rows=\"3\" style=\"width:100%;padding:0.5rem;border:1px solid #e7e5e4;border-radius:8px\"></textarea>\n  `;\n  root.appendChild(wrap);\n  return {\n    getValues() {\n      return {\n        days: Number(root.querySelector('#days').value) || 1,\n        reason: root.querySelector('#reason').value || '',\n      };\n    },\n  };\n}\n"
+    }
+  },
+  "actions": [
+    {
+      "id": "submit",
+      "title": "Submit (http echo)",
+      "kind": "http",
+      "http": {
+        "method": "POST",
+        "url": "https://httpbin.org/post",
+        "headers": {
+          "X-Sample": "inflow-app-gateway"
+        }
+      }
+    }
+  ]
+}
