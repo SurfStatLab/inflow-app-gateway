@@ -43,8 +43,8 @@
       comes later — these pages are the source of truth until then.
     </p>
     <nav class="links">
-      <a href="/playground">Playground</a>
-      <a href="/healthz">Health</a>
+      <a data-gw="/playground" href="/playground">Playground</a>
+      <a data-gw="/healthz" href="/healthz">Health</a>
     </nav>
   </header>
   <main>
@@ -91,6 +91,28 @@
     </section>
   </main>
   <script>
+    /**
+     * When Unexos (Vite or nginx) proxies this UI under /app-gateway, root-absolute
+     * links like /playground hit the Vue SPA and redirect to Dashboards.
+     * Infer the mount prefix from the current path so the same HTML works standalone
+     * on :8095 and behind /app-gateway.
+     */
+    function gatewayBase() {
+      let p = location.pathname
+      if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1)
+      const m = p.match(/^(.*)\/(?:docs|playground)$/)
+      return m ? m[1] : ''
+    }
+    const BASE = gatewayBase()
+    function gw(path) {
+      if (!path.startsWith('/')) path = '/' + path
+      return BASE + path
+    }
+
+    document.querySelectorAll('[data-gw]').forEach((a) => {
+      a.setAttribute('href', gw(a.getAttribute('data-gw')))
+    })
+
     const titleEl = document.getElementById('doc-title')
     const bodyEl = document.getElementById('doc-body')
     const rawEl = document.getElementById('doc-raw')
@@ -100,11 +122,11 @@
       buttons.forEach((b) => b.classList.toggle('active', b.getAttribute('data-doc') === name))
       titleEl.textContent = name
       rawEl.hidden = false
-      rawEl.href = '/docs/' + name
+      rawEl.href = gw('/docs/' + name)
       bodyEl.textContent = 'Loading…'
       bodyEl.classList.add('muted')
       try {
-        const res = await fetch('/docs/' + encodeURIComponent(name))
+        const res = await fetch(gw('/docs/' + encodeURIComponent(name)))
         if (!res.ok) throw new Error(await res.text())
         bodyEl.textContent = await res.text()
         bodyEl.classList.remove('muted')

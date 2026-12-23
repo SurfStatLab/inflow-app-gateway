@@ -30,8 +30,8 @@
     <h1>inflow-app-gateway playground</h1>
     <p>
       Local smoke test for registered apps.
-      Docs hub: <a href="/docs">/docs</a>
-      · tutorial: <a href="/docs?doc=unexos-apps.md">Unexos Apps</a>
+      Docs hub: <a data-gw="/docs" href="/docs">docs</a>
+      · tutorial: <a data-gw="/docs?doc=unexos-apps.md" href="/docs?doc=unexos-apps.md">Unexos Apps</a>
       · skill: <code>skills/inflow-app/SKILL.md</code>
     </p>
   </header>
@@ -51,7 +51,7 @@
       <ul>
         <li><code>samples/leave-request/</code> — <code>make sample</code> (set <code>FLOW_ID</code>)</li>
         <li><code>samples/vue-spa/</code> — Vite Vue → <code>pack-and-register.sh</code></li>
-        <li>Unexos <strong>Apps</strong> UI → proxied <code>/app-gateway</code> in dev</li>
+        <li>Unexos <strong>Apps</strong> UI → proxied <code>/app-gateway</code> in dev and appliance</li>
       </ul>
     </section>
     <section>
@@ -59,18 +59,41 @@
       <ol style="margin:0;padding-left:1.2rem;font-size:0.9rem;color:var(--muted)">
         <li>Design the flow in FloMorphic (canvas or FloMorphic MCP).</li>
         <li>Register the app in Unexos <strong>Apps</strong>, or <code>POST /api/apps</code> / samples above.</li>
-        <li>Open the front; the page POSTs to <code>/a/{slug}/{path}</code>.</li>
+        <li>Open the front; the page POSTs to <code>/a/{slug}/{path}</code> (under <code>/app-gateway</code> on Unexos).</li>
       </ol>
       <p style="margin:0.75rem 0 0;font-size:0.9rem;color:var(--muted)">
-        Read <a href="/docs?doc=unexos-apps.md">Unexos Apps</a> ·
-        <a href="/docs?doc=manual.md">manual</a> ·
-        <a href="/docs?doc=vue-front.md">Vue fronts</a>.
+        Read <a data-gw="/docs?doc=unexos-apps.md" href="/docs?doc=unexos-apps.md">Unexos Apps</a> ·
+        <a data-gw="/docs?doc=manual.md" href="/docs?doc=manual.md">manual</a> ·
+        <a data-gw="/docs?doc=vue-front.md" href="/docs?doc=vue-front.md">Vue fronts</a>.
         Unexos / App MCP (dashboards, charts, apps) is later —
-        <a href="/docs?doc=mcp-roadmap.md">roadmap</a>.
+        <a data-gw="/docs?doc=mcp-roadmap.md" href="/docs?doc=mcp-roadmap.md">roadmap</a>.
       </p>
     </section>
   </main>
   <script>
+    /**
+     * Same mount-prefix helper as docs.html: Unexos proxies this UI at /app-gateway
+     * (Vite rewrite + nginx strip). Root paths without the prefix hit the panel SPA.
+     */
+    function gatewayBase() {
+      let p = location.pathname
+      if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1)
+      const m = p.match(/^(.*)\/(?:docs|playground)$/)
+      return m ? m[1] : ''
+    }
+    const BASE = gatewayBase()
+    function gw(path) {
+      const q = path.indexOf('?')
+      const pathname = q >= 0 ? path.slice(0, q) : path
+      const search = q >= 0 ? path.slice(q) : ''
+      const abs = pathname.startsWith('/') ? pathname : '/' + pathname
+      return BASE + abs + search
+    }
+
+    document.querySelectorAll('[data-gw]').forEach((a) => {
+      a.setAttribute('href', gw(a.getAttribute('data-gw')))
+    })
+
     const healthPill = document.getElementById('health-pill')
     const healthDetail = document.getElementById('health-detail')
     const appsList = document.getElementById('apps-list')
@@ -79,12 +102,14 @@
 
     async function checkHealth() {
       try {
-        const res = await fetch('/healthz')
+        const res = await fetch(gw('/healthz'))
         const data = await res.json()
         if (data.ok) {
           healthPill.textContent = 'ok'
           healthPill.classList.remove('bad')
-          healthDetail.textContent = 'Gateway is up on this origin.'
+          healthDetail.textContent = BASE
+            ? 'Gateway is up (proxied under ' + BASE + ').'
+            : 'Gateway is up on this origin.'
         } else throw new Error('not ok')
       } catch (e) {
         healthPill.textContent = 'down'
@@ -97,7 +122,7 @@
       appsList.innerHTML = ''
       appsEmpty.textContent = 'Loading…'
       try {
-        const res = await fetch('/api/apps')
+        const res = await fetch(gw('/api/apps'))
         if (!res.ok) throw new Error(await res.text())
         const apps = await res.json()
         if (!apps.length) {
@@ -108,8 +133,9 @@
         for (const app of apps) {
           const li = document.createElement('li')
           const key = app.slug || app.id
-          const front = (app.publicPath || '/a/' + key) + '/'
-          const embed = '/embed/' + encodeURIComponent(app.id)
+          const frontPath = app.publicPath || '/a/' + key
+          const front = gw(frontPath.endsWith('/') ? frontPath : frontPath + '/')
+          const embed = gw('/embed/' + encodeURIComponent(app.id))
           li.innerHTML =
             '<strong>' + escapeHtml(app.title || key) + '</strong> ' +
             '<span style="color:var(--muted)">(' + escapeHtml(app.status || '') + ')</span><br>' +

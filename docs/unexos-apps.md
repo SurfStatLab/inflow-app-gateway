@@ -86,10 +86,12 @@ use the plugin `guest(host)` sandbox unless you deliberately share that bundle.
 ## Path C — local playground (no Unexos UI)
 
 1. `make run` in `inflow-app-gateway`.
-2. Open `/playground` — health check and list of apps.
+2. Open `/playground` on the gateway (`:8095`) — health check and list of apps.
+   Through Unexos use `/app-gateway/playground` (never bare `/playground` on the
+   panel host — that hits the Vue SPA and redirects to Dashboards).
 3. Register a sample: `FLOW_ID=flow_… make sample` or
    `samples/vue-spa/pack-and-register.sh`.
-4. Browse `/a/{slug}/`.
+4. Browse `/a/{slug}/` (or `/app-gateway/a/{slug}/` via Unexos).
 
 ## Designing the flow
 

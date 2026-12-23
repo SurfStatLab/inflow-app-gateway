@@ -12,11 +12,17 @@ make run   # default :8095
 
 Open **http://127.0.0.1:8095/playground**
 
+When the gateway is reached through Unexos (Vite `/app-gateway` proxy or the
+appliance nginx mount), use **`/app-gateway/playground`** on the panel origin
+instead. The playground/docs pages infer that mount so in-page links, health
+checks, and `GET /api/apps` stay under `/app-gateway`. Bare `/playground` on the
+panel host is a Vue catch-all and lands on Dashboards.
+
 The page:
 
-- Checks `/healthz`
+- Checks `/healthz` (or `/app-gateway/healthz` when proxied)
 - Lists apps from `GET /api/apps`
-- Links to each app’s `/a/{key}/` and `/embed/{id}`
+- Links to each app’s `/a/{key}/` and `/embed/{id}` (prefixed when proxied)
 - Documents the leave-request and Vue SPA samples
 
 > The admin API is unauthenticated. Run the gateway on localhost for playground use.
