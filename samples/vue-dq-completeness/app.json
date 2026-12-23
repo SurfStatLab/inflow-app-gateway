@@ -1,0 +1,25 @@
+{
+  "title": "DQ Completeness (Vue)",
+  "slug": "vue-dq-completeness",
+  "status": "published",
+  "form": {
+    "jsonschema": "{\"type\":\"object\",\"required\":[\"period\",\"threshold\"],\"properties\":{\"period\":{\"type\":\"string\",\"title\":\"Reporting period\",\"default\":\"2026-Q4\"},\"threshold\":{\"type\":\"number\",\"title\":\"Completeness threshold (%)\",\"default\":95,\"minimum\":0,\"maximum\":100},\"steward\":{\"type\":\"string\",\"title\":\"Steward\",\"default\":\"data-governance\"},\"dryRun\":{\"type\":\"boolean\",\"title\":\"Dry run\",\"default\":true}}}",
+    "jsonui": "",
+    "renderer": {
+      "type": "remote",
+      "framework": "vue",
+      "code": "import { createApp, ref, reactive } from 'https://unpkg.com/vue@3.5.13/dist/vue.esm-browser.prod.js';\n\nexport default async function guest(host) {\n  const root = host.root;\n  root.innerHTML = '';\n  const mount = document.createElement('div');\n  root.appendChild(mount);\n\n  const state = reactive({\n    period: '2026-Q4',\n    threshold: 95,\n    steward: 'data-governance',\n    dryRun: true,\n  });\n\n  const app = createApp({\n    setup() {\n      const local = state;\n      return { local };\n    },\n    template: `\n      <div style=\"font-family:system-ui,sans-serif;display:grid;gap:0.85rem\">\n        <p style=\"margin:0;color:#57534e;font-size:0.9rem\">\n          Vue 3 guest renderer — submit starts FloMorphic DQ Completeness flow.\n        </p>\n        <label style=\"display:grid;gap:0.25rem;font-size:0.85rem;color:#78716c\">\n          Reporting period\n          <input v-model=\"local.period\" style=\"padding:0.5rem;border:1px solid #e7e5e4;border-radius:8px;font:inherit\" />\n        </label>\n        <label style=\"display:grid;gap:0.25rem;font-size:0.85rem;color:#78716c\">\n          Completeness threshold (%)\n          <input v-model.number=\"local.threshold\" type=\"number\" min=\"0\" max=\"100\" style=\"padding:0.5rem;border:1px solid #e7e5e4;border-radius:8px;font:inherit\" />\n        </label>\n        <label style=\"display:grid;gap:0.25rem;font-size:0.85rem;color:#78716c\">\n          Steward\n          <input v-model=\"local.steward\" style=\"padding:0.5rem;border:1px solid #e7e5e4;border-radius:8px;font:inherit\" />\n        </label>\n        <label style=\"display:flex;align-items:center;gap:0.5rem;font-size:0.9rem;color:#44403c\">\n          <input v-model=\"local.dryRun\" type=\"checkbox\" />\n          Dry run\n        </label>\n      </div>\n    `,\n  });\n\n  app.mount(mount);\n\n  return {\n    getValues() {\n      return {\n        period: String(state.period || ''),\n        threshold: Number(state.threshold) || 0,\n        steward: String(state.steward || ''),\n        dryRun: !!state.dryRun,\n      };\n    },\n    unmount() {\n      app.unmount();\n    },\n  };\n}\n"
+    }
+  },
+  "actions": [
+    {
+      "id": "submit",
+      "title": "Start DQ Completeness flow",
+      "kind": "flow",
+      "flow": {
+        "flowId": "flow_mx55vut65q37sp01",
+        "contextId": "ctx_mxtc21diasg2z3dt"
+      }
+    }
+  ]
+}

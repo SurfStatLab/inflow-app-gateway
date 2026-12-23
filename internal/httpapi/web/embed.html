@@ -94,6 +94,8 @@
   </main>
   <script>
     const APP_ID = {{printf "%q" .AppID}};
+    // Works at /embed/:id (direct gateway) and /app-gateway/embed/:id (Vite proxy).
+    const API_BASE = location.pathname.replace(/\/embed\/[^/]+\/?$/, "");
 
     const titleEl = document.getElementById("title");
     const metaEl = document.getElementById("meta");
@@ -107,17 +109,17 @@
     }
 
     async function loadApp() {
-      const res = await fetch(`/api/apps/${encodeURIComponent(APP_ID)}`);
+      const res = await fetch(`${API_BASE}/api/apps/${encodeURIComponent(APP_ID)}`);
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || res.statusText);
+        throw new Error(err.error || res.statusText || `HTTP ${res.status}`);
       }
       return res.json();
     }
 
     async function invokeAction(actionId, entry) {
       const res = await fetch(
-        `/api/apps/${encodeURIComponent(APP_ID)}/actions/${encodeURIComponent(actionId)}`,
+        `${API_BASE}/api/apps/${encodeURIComponent(APP_ID)}/actions/${encodeURIComponent(actionId)}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
