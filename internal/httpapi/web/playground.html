@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>App Gateway playground</title>
+  <style>
+    :root { color-scheme: light; --bg: #f6f4ef; --ink: #1c1917; --muted: #78716c; --line: #e7e5e4; --card: #fff; --ok: #0f766e; --err: #b91c1c; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+    header { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--line); background: var(--card); }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header p { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.9rem; max-width: 52rem; }
+    main { padding: 1.25rem 1.5rem; max-width: 52rem; margin: 0 auto; }
+    section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.15rem; margin-bottom: 1rem; }
+    h2 { margin: 0 0 0.65rem; font-size: 1rem; }
+    .pill { display: inline-block; font-size: 0.75rem; padding: 0.15rem 0.45rem; border-radius: 6px; background: #ecfdf5; color: var(--ok); }
+    .pill.bad { background: #fef2f2; color: var(--err); }
+    ul { margin: 0.5rem 0 0; padding-left: 1.2rem; }
+    li { margin: 0.35rem 0; }
+    a { color: var(--ok); }
+    code { font-size: 0.85em; background: #f5f5f4; padding: 0.1rem 0.35rem; border-radius: 4px; }
+    button { font: inherit; padding: 0.45rem 0.75rem; border-radius: 8px; border: 1px solid var(--line); background: var(--card); cursor: pointer; }
+    button:hover { background: #fafaf9; }
+    #apps-empty { color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>inflow-app-gateway playground</h1>
+    <p>
+      Local smoke test for registered apps.
+      Docs hub: <a href="/docs">/docs</a>
+      · tutorial: <a href="/docs?doc=unexos-apps.md">Unexos Apps</a>
+      · skill: <code>skills/inflow-app/SKILL.md</code>
+    </p>
+  </header>
+  <main>
+    <section>
+      <h2>Service <span id="health-pill" class="pill">checking…</span></h2>
+      <p id="health-detail" style="margin:0;color:var(--muted);font-size:0.9rem"></p>
+      <p style="margin:0.75rem 0 0"><button type="button" id="btn-refresh">Refresh apps</button></p>
+    </section>
+    <section>
+      <h2>Registered apps</h2>
+      <div id="apps-empty">Loading…</div>
+      <ul id="apps-list"></ul>
+    </section>
+    <section>
+      <h2>Samples</h2>
+      <ul>
+        <li><code>samples/leave-request/</code> — <code>make sample</code> (set <code>FLOW_ID</code>)</li>
+        <li><code>samples/vue-spa/</code> — Vite Vue → <code>pack-and-register.sh</code></li>
+        <li>Unexos <strong>Apps</strong> UI → proxied <code>/app-gateway</code> in dev</li>
+      </ul>
+    </section>
+    <section>
+      <h2>How to make an app</h2>
+      <ol style="margin:0;padding-left:1.2rem;font-size:0.9rem;color:var(--muted)">
+        <li>Design the flow in FloMorphic (canvas or FloMorphic MCP).</li>
+        <li>Register the app in Unexos <strong>Apps</strong>, or <code>POST /api/apps</code> / samples above.</li>
+        <li>Open the front; the page POSTs to <code>/a/{slug}/{path}</code>.</li>
+      </ol>
+      <p style="margin:0.75rem 0 0;font-size:0.9rem;color:var(--muted)">
+        Read <a href="/docs?doc=unexos-apps.md">Unexos Apps</a> ·
+        <a href="/docs?doc=manual.md">manual</a> ·
+        <a href="/docs?doc=vue-front.md">Vue fronts</a>.
+        Unexos / App MCP (dashboards, charts, apps) is later —
+        <a href="/docs?doc=mcp-roadmap.md">roadmap</a>.
+      </p>
+    </section>
+  </main>
+  <script>
+    const healthPill = document.getElementById('health-pill')
+    const healthDetail = document.getElementById('health-detail')
+    const appsList = document.getElementById('apps-list')
+    const appsEmpty = document.getElementById('apps-empty')
+    const btn = document.getElementById('btn-refresh')
+
+    async function checkHealth() {
+      try {
+        const res = await fetch('/healthz')
+        const data = await res.json()
+        if (data.ok) {
+          healthPill.textContent = 'ok'
+          healthPill.classList.remove('bad')
+          healthDetail.textContent = 'Gateway is up on this origin.'
+        } else throw new Error('not ok')
+      } catch (e) {
+        healthPill.textContent = 'down'
+        healthPill.classList.add('bad')
+        healthDetail.textContent = String(e)
+      }
+    }
+
+    async function loadApps() {
+      appsList.innerHTML = ''
+      appsEmpty.textContent = 'Loading…'
+      try {
+        const res = await fetch('/api/apps')
+        if (!res.ok) throw new Error(await res.text())
+        const apps = await res.json()
+        if (!apps.length) {
+          appsEmpty.textContent = 'No apps yet. Run make sample or POST /api/apps.'
+          return
+        }
+        appsEmpty.textContent = ''
+        for (const app of apps) {
+          const li = document.createElement('li')
+          const key = app.slug || app.id
+          const front = (app.publicPath || '/a/' + key) + '/'
+          const embed = '/embed/' + encodeURIComponent(app.id)
+          li.innerHTML =
+            '<strong>' + escapeHtml(app.title || key) + '</strong> ' +
+            '<span style="color:var(--muted)">(' + escapeHtml(app.status || '') + ')</span><br>' +
+            'Front: <a href="' + front + '"><code>' + front + '</code></a> · ' +
+            '<a href="' + embed + '">embed</a>'
+          appsList.appendChild(li)
+        }
+      } catch (e) {
+        appsEmpty.textContent = 'Could not list apps: ' + e
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+    }
+
+    btn.addEventListener('click', () => { checkHealth(); loadApps() })
+    checkHealth()
+    loadApps()
+  </script>
+</body>
+</html>

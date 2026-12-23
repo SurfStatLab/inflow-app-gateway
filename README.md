@@ -115,6 +115,23 @@ curl -sS -X POST http://127.0.0.1:8095/api/apps \
 Open `http://127.0.0.1:8095/a/leave-request/` or iframe that URL. The page's
 JS posts to `/a/leave-request/submit`.
 
+## Documentation and playground
+
+With the API running: **http://127.0.0.1:8095/docs** (hub) ·
+**http://127.0.0.1:8095/playground**. On Unexos: `/app-gateway/docs` and
+`/app-gateway/playground`.
+
+| Resource | Location |
+|----------|----------|
+| Unexos Apps tutorial (make / use) | [`docs/unexos-apps.md`](docs/unexos-apps.md) |
+| User manual (auth, embed, API) | [`docs/manual.md`](docs/manual.md) |
+| Vue / compiled fronts | [`docs/vue-front.md`](docs/vue-front.md) |
+| Playground + samples | [`docs/playground.md`](docs/playground.md) |
+| Agent skill (`inflow-app`) | [`skills/inflow-app/SKILL.md`](skills/inflow-app/SKILL.md) |
+| App / Unexos MCP (later) | [`docs/mcp-roadmap.md`](docs/mcp-roadmap.md) |
+
+inflow-js ([plugin-form-builder, ui-compile, lab](https://github.com/Inflowenger/inflow-js)) covers **host** and **plugin drawer** UI; App Gateway fronts are normal web apps that call `/a/…` flow URLs.
+
 ## Layout
 
 ```

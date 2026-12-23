@@ -1,4 +1,4 @@
-.PHONY: run build test sample
+.PHONY: run build test sample vue-sample
 
 run:
 	go run ./cmd/api
@@ -13,3 +13,8 @@ test:
 sample:
 	chmod +x samples/leave-request/register.sh
 	./samples/leave-request/register.sh
+
+# Requires FLOW_ID and npm in samples/vue-spa.
+vue-sample:
+	chmod +x samples/vue-spa/pack-and-register.sh
+	cd samples/vue-spa && ./pack-and-register.sh

@@ -1,5 +1,9 @@
-# Sample: Vue + FloMorphic flow
+# Sample: Vue + FloMorphic flow (legacy manifest)
 
-This sample is retired. Apps no longer ship a guest renderer plus named
-actions. Author a GET front (HTML/JS, including Vue loaded from a module URL)
-and one or more flow short URLs instead. See `samples/leave-request`.
+`app.json` here still uses the retired `form` + `actions` shape. The gateway migrates
+that on read, but new work should use `routes` only.
+
+| Instead use | Docs |
+|-------------|------|
+| Inline HTML/JS | [`samples/leave-request`](../leave-request/) |
+| Vite Vue SPA | [`samples/vue-spa`](../vue-spa/) + [`docs/vue-front.md`](../../docs/vue-front.md) |

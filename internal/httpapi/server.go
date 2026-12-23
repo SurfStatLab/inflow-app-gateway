@@ -3,8 +3,10 @@ package httpapi
 import (
 	_ "embed"
 	"errors"
+	"io/fs"
 	"log"
 	"net/http"
+	"path"
 	"strings"
 	"text/template"
 
@@ -12,6 +14,7 @@ import (
 	"github.com/gofiber/fiber/v3/middleware/cors"
 	"github.com/gofiber/fiber/v3/middleware/recover"
 
+	gwdocs "github.com/Inflowenger/inflow-app-gateway/docs"
 	"github.com/Inflowenger/inflow-app-gateway/internal/config"
 	"github.com/Inflowenger/inflow-app-gateway/internal/flomorphic"
 	"github.com/Inflowenger/inflow-app-gateway/internal/hooks"
@@ -21,6 +24,12 @@ import (
 
 //go:embed web/embed.html
 var embedHTML string
+
+//go:embed web/playground.html
+var playgroundHTML string
+
+//go:embed web/docs.html
+var docsHubHTML string
 
 // Server is the Fiber HTTP API.
 type Server struct {
@@ -63,6 +72,13 @@ func (s *Server) Listen() error {
 	app.Get("/healthz", func(c fiber.Ctx) error {
 		return c.JSON(fiber.Map{"ok": true, "service": "inflow-app-gateway"})
 	})
+	app.Get("/playground", func(c fiber.Ctx) error {
+		c.Set(fiber.HeaderContentType, "text/html; charset=utf-8")
+		return c.SendString(playgroundHTML)
+	})
+	app.Get("/docs", s.docsHub)
+	app.Get("/docs/", s.docsHub)
+	app.Get("/docs/:name", s.docsFile)
 
 	api := app.Group("/api")
 	api.Post("/apps", s.createApp)
@@ -77,6 +93,24 @@ func (s *Server) Listen() error {
 
 	log.Printf("listening on %s (admin API still open; flow URLs delegate auth to FloMorphic webhooks)", s.cfg.ListenAddr)
 	return app.Listen(s.cfg.ListenAddr)
+}
+
+func (s *Server) docsHub(c fiber.Ctx) error {
+	c.Set(fiber.HeaderContentType, "text/html; charset=utf-8")
+	return c.SendString(docsHubHTML)
+}
+
+func (s *Server) docsFile(c fiber.Ctx) error {
+	name := path.Base(c.Params("name"))
+	if name == "." || name == ".." || name == "fs.go" || !strings.HasSuffix(name, ".md") {
+		return fiber.NewError(fiber.StatusNotFound, "doc not found")
+	}
+	body, err := fs.ReadFile(gwdocs.FS, name)
+	if err != nil {
+		return fiber.NewError(fiber.StatusNotFound, "doc not found")
+	}
+	c.Set(fiber.HeaderContentType, "text/markdown; charset=utf-8")
+	return c.Send(body)
 }
 
 func (s *Server) createApp(c fiber.Ctx) error {

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>App Gateway docs</title>
+  <style>
+    :root { color-scheme: light; --bg: #f6f4ef; --ink: #1c1917; --muted: #78716c; --line: #e7e5e4; --card: #fff; --ok: #0f766e; --code: #f5f5f4; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+    header { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--line); background: var(--card); }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header p { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.9rem; max-width: 48rem; }
+    main { padding: 1.25rem 1.5rem; max-width: 48rem; margin: 0 auto; }
+    section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.15rem; margin-bottom: 1rem; }
+    h2 { margin: 0 0 0.65rem; font-size: 1rem; }
+    ul { margin: 0.35rem 0 0; padding-left: 1.2rem; }
+    li { margin: 0.4rem 0; }
+    a { color: var(--ok); }
+    code { font-size: 0.85em; background: var(--code); padding: 0.1rem 0.35rem; border-radius: 4px; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    nav.links { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 0.75rem; }
+    pre.doc {
+      margin: 0; padding: 1rem; background: var(--code); border-radius: 8px;
+      overflow: auto; white-space: pre-wrap; word-break: break-word;
+      font-size: 0.82rem; line-height: 1.45; max-height: 70vh;
+    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem; }
+    button, .btn {
+      font: inherit; padding: 0.4rem 0.7rem; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--card); cursor: pointer; color: inherit; text-decoration: none; display: inline-block;
+    }
+    button:hover, .btn:hover { background: #fafaf9; }
+    button.active { border-color: var(--ok); color: var(--ok); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>App Gateway documentation</h1>
+    <p>
+      How to make and use apps: FloMorphic owns business logic; this gateway publishes
+      fronts and flow URLs; Unexos Apps is the operator UI. MCP for apps/dashboards/charts
+      comes later — these pages are the source of truth until then.
+    </p>
+    <nav class="links">
+      <a href="/playground">Playground</a>
+      <a href="/healthz">Health</a>
+    </nav>
+  </header>
+  <main>
+    <section>
+      <h2>Start here</h2>
+      <ul>
+        <li><strong>Unexos operators &amp; builders</strong> —
+          <button type="button" data-doc="unexos-apps.md">Unexos Apps tutorial</button>
+          (<code>unexos-apps.md</code>)</li>
+        <li><strong>Full manual</strong> —
+          <button type="button" data-doc="manual.md">User manual</button></li>
+        <li><strong>Vue / Vite / React fronts</strong> —
+          <button type="button" data-doc="vue-front.md">Vue fronts</button></li>
+        <li><strong>Local samples</strong> —
+          <button type="button" data-doc="playground.md">Playground &amp; samples</button></li>
+        <li><strong>Audience index</strong> —
+          <button type="button" data-doc="README.md">Docs README</button></li>
+        <li class="muted">App MCP (planned) —
+          <button type="button" data-doc="mcp-roadmap.md">MCP roadmap</button></li>
+      </ul>
+      <p class="muted" style="margin:0.85rem 0 0">
+        Coding agents: use <code>skills/inflow-app/SKILL.md</code> in this repo.
+        Flow design today: FloMorphic MCP.
+      </p>
+    </section>
+    <section>
+      <h2>Quick path (Unexos)</h2>
+      <ol>
+        <li>Create or import a FloMorphic flow; copy its <code>flow_…</code> id.</li>
+        <li>Unexos → <strong>Apps</strong> → Add new app → bind flow URL(s) → optional front upload.</li>
+        <li>Open <code>/a/{slug}/</code> (or under <code>/app-gateway</code> on the appliance) and POST from the page.</li>
+      </ol>
+      <p class="muted" style="margin:0">
+        Developer SPA: build with Vite <code>base: './'</code>, pack <code>dist/</code> into
+        <code>front.files</code> (see Vue fronts). Cap: 2&nbsp;MiB total hosted bodies.
+      </p>
+    </section>
+    <section>
+      <div class="toolbar">
+        <strong id="doc-title">Pick a document</strong>
+        <a id="doc-raw" class="btn" href="#" hidden>Raw .md</a>
+      </div>
+      <pre id="doc-body" class="doc muted">Select a document above to read it here.</pre>
+    </section>
+  </main>
+  <script>
+    const titleEl = document.getElementById('doc-title')
+    const bodyEl = document.getElementById('doc-body')
+    const rawEl = document.getElementById('doc-raw')
+    const buttons = document.querySelectorAll('button[data-doc]')
+
+    async function loadDoc(name) {
+      buttons.forEach((b) => b.classList.toggle('active', b.getAttribute('data-doc') === name))
+      titleEl.textContent = name
+      rawEl.hidden = false
+      rawEl.href = '/docs/' + name
+      bodyEl.textContent = 'Loading…'
+      bodyEl.classList.add('muted')
+      try {
+        const res = await fetch('/docs/' + encodeURIComponent(name))
+        if (!res.ok) throw new Error(await res.text())
+        bodyEl.textContent = await res.text()
+        bodyEl.classList.remove('muted')
+      } catch (e) {
+        bodyEl.textContent = String(e)
+      }
+    }
+
+    buttons.forEach((b) => b.addEventListener('click', () => loadDoc(b.getAttribute('data-doc'))))
+
+    const q = new URLSearchParams(location.search).get('doc')
+    if (q) loadDoc(q)
+    else loadDoc('unexos-apps.md')
+  </script>
+</body>
+</html>
