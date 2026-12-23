@@ -9,10 +9,9 @@ There are **two** Vue-related paths in the Inflow ecosystem. Do not mix them up.
 
 This document is for the **second** row.
 
-**Before you scaffold:** read the gateway [inflow-js guide](./inflow-js.md) and run the
-[inflow-js lab](https://github.com/Inflowenger/inflow-js/tree/master/lab) (`pnpm --filter
-@inflowenger/lab dev`) to try form-builder and sandbox. That is the supported path for modern
-Inflowenger UI; this doc covers how to **ship** the Vite build on App Gateway.
+**Before you scaffold:** read the gateway [inflow-js guide](./inflow-js.md) (Unexos + `/app-gateway`).
+That is the supported path for modern Inflowenger UI;
+this doc covers how to **ship** the Vite build on App Gateway.
 
 For plugin drawers (first row), read
 [inflow-js/docs/creating-plugin-forms.md](https://github.com/Inflowenger/inflow-js/blob/master/docs/creating-plugin-forms.md)
@@ -136,7 +135,7 @@ inside a FloMorphic **plugin** form.
 
 npm-install `@inflowenger/plugin-form-builder` in your Vite app the same way FloMorphic does
 — register `InflowUiPlugin`, wire actions, render `JsonForms`. Follow the
-[inflow-js guide](./inflow-js.md): prototype in the lab **first**, then embed in the SPA.
+[inflow-js on GitHub](https://github.com/Inflowenger/inflow-js) ([gateway guide](./inflow-js.md)), then embed in the SPA.
 The gateway only serves the built assets.
 
 ## Checklist before publish

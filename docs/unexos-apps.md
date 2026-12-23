@@ -3,7 +3,7 @@
 This is the **operator and developer path** inside Unexos. For the full contract,
 auth matrix, and API shapes see the [user manual](./manual.md). For Vue/Vite
 packaging see [Vue fronts](./vue-front.md). For schema-driven forms and plugin-style UI,
-use **[inflow-js](./inflow-js.md)** (lab + packages) before you ship a front. For a
+use **[inflow-js on GitHub](https://github.com/Inflowenger/inflow-js)** ([gateway guide](./inflow-js.md)) before you ship a front. For a
 gateway-only smoke test see the [playground](./playground.md).
 
 ## What an app is
@@ -71,18 +71,16 @@ Unexos rather than by the gateway itself.
 
 ## Path B — developer (Vue / React / Vite)
 
-**Use [inflow-js](./inflow-js.md)** to prototype forms and sandbox guests in the
-**lab**, then build a normal Vite SPA for the gateway (see [Vue fronts](./vue-front.md)).
+**Use [inflow-js](./inflow-js.md)** packages in a normal Vite SPA, then register on this gateway
+via **Apps** (see [Vue fronts](./vue-front.md)) on the **Unexos origin** and `/app-gateway`.
 
-1. Optional but recommended: run `pnpm --filter @inflowenger/lab dev` in
-   [inflow-js](https://github.com/Inflowenger/inflow-js) and exercise
-   **Form preview** and **Sandboxed renderers** before you write app code.
-2. Scaffold a normal SPA (`samples/vue-spa/` or your repo).
-3. Set Vite `base: './'` so assets resolve under `/a/{slug}/`.
-4. Call flow routes with **relative** URLs from the hosted page (`fetch('submit', …)`).
-5. Build `dist/`, pack every file into `front.files` (or use
-   `pack-and-register.sh`), register via Unexos or `POST /api/apps`.
-6. Keep the hosted body total under **2 MiB**, or use `front.module` for a
+1. Scaffold a SPA (`samples/vue-spa/` or your repo); add `@inflowenger/plugin-form-builder` if you
+   need JSON Forms (see the inflow-js guide).
+2. Set Vite `base: './'` so assets resolve under `/a/{slug}/`.
+3. Call flow routes with **relative** URLs from the hosted page (`fetch('submit', …)`).
+4. Build `dist/`, pack every file into `front.files` (or use
+   `pack-and-register.sh`), register via Unexos **Apps** or `POST /api/apps`.
+5. Keep the hosted body total under **2 MiB**, or use `front.module` for a
    remote SPA and absolute flow URLs on the gateway origin.
 
 `plugin-form-builder`, `plugin-sandbox`, and `ui-compile` live in inflow-js. App fronts are
@@ -123,7 +121,7 @@ plus `unexos_guide` / `app_import`.
 
 | Doc | When |
 |-----|------|
-| [inflow-js](./inflow-js.md) | Forms, sandbox lab, packages — **use this for modern UI** |
+| [inflow-js](https://github.com/Inflowenger/inflow-js) · [guide](./inflow-js.md) | Forms, sandbox, packages — **modern UI** |
 | [User manual](./manual.md) | Auth, embed URLs, security, API table |
 | [Vue fronts](./vue-front.md) | Vite packaging, remote module, JSON Forms in an SPA |
 | [Playground](./playground.md) | Samples and curl-only register |

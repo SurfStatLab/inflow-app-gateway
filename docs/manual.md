@@ -99,17 +99,17 @@ The POST body becomes the webhook payload FloMorphic passes into the flow contex
 
 ### Use inflow-js for richer widgets
 
-**You should use [inflow-js](./inflow-js.md)** when the front needs JSON Forms,
+**You should use [inflow-js](https://github.com/Inflowenger/inflow-js)** ([gateway guide](./inflow-js.md)) when the front needs JSON Forms,
 `x-inflow-ui`, custom renderers, or the same Vue/React compile path as FloMorphic plugins.
 
 - **Plugin node configuration** — `@inflowenger/plugin-form-builder` + `plugin-sandbox` in
   the FloMorphic host ([creating-plugin-forms.md](https://github.com/Inflowenger/inflow-js/blob/master/docs/creating-plugin-forms.md)).
-- **App Gateway fronts** — npm-install the same packages in **your** Vite app, prototype in
-  the [**inflow-js lab**](https://github.com/Inflowenger/inflow-js/tree/master/lab), then
-  pack `dist/` for `/a/{slug}/` ([Vue fronts](./vue-front.md)).
+- **App Gateway fronts** — npm-install the same packages in **your** Vite app, then pack `dist/`
+  and register via Unexos **Apps** / `/app-gateway` ([Vue fronts](./vue-front.md),
+  [inflow-js guide](./inflow-js.md)).
 
 Unexos does not inject form-builder into hosted apps for you; the gateway only serves what
-you build. Start in the lab, then register on this service.
+you build. Register on this service via Unexos **Apps** / `/app-gateway`.
 
 ## Designing the flow first
 

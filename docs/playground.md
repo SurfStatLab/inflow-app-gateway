@@ -60,7 +60,7 @@ Browse http://127.0.0.1:8095/a/demo-vue/
 ## Docs hub
 
 Open **http://127.0.0.1:8095/docs** for rendered tutorials, the **[inflow-js](./inflow-js.md)**
-guide, and try/test links to the lab. On the Unexos appliance use `/app-gateway/docs`.
+guide, and links to [inflow-js on GitHub](https://github.com/Inflowenger/inflow-js). On the Unexos appliance use `/app-gateway/docs`.
 Raw `.md` for agents: `/docs/{file}.md`.
 
 ## Unexos end-to-end
@@ -80,20 +80,9 @@ curl -sS -X POST http://127.0.0.1:8095/api/apps \
   -d @samples/leave-request/app.json
 ```
 
-## inflow-js lab (use this for UI work)
+## inflow-js (forms and sandbox)
 
-Gateway playground proves **registration and flow URLs**. For **forms, renderers, and
-sandbox guests**, use **[inflow-js](./inflow-js.md)** — that is the stack Unexos and
-FloMorphic expect for rich UI.
-
-```bash
-git clone https://github.com/Inflowenger/inflow-js.git
-cd inflow-js && pnpm install && pnpm -r build
-pnpm --filter @inflowenger/lab dev
-```
-
-Then open **http://127.0.0.1:5173/#/form-builder/preview** and **/#/sandbox**. Full package
-map and workflow: [inflow-js guide](./inflow-js.md).
-
-The lab does not register apps on this gateway; after you like a prototype, build a Vite SPA
-([Vue fronts](./vue-front.md)) and smoke-test it here with `make sample` / `vue-spa`.
+Gateway playground proves **registration and flow URLs** on **this** service (`/app-gateway` when
+proxied from Unexos). For **forms, renderers, and plugin sandbox**, use the
+[**inflow-js on GitHub**](https://github.com/Inflowenger/inflow-js) ([gateway guide](./inflow-js.md)):
+npm packages in your Vite app → upload via Unexos **Apps** → test on `/app-gateway/a/{slug}/`.

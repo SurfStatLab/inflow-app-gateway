@@ -1,72 +1,48 @@
 # inflow-js — forms, sandbox, and modern fronts
 
-**Use [inflow-js](https://github.com/Inflowenger/inflow-js)** when you want more than hand-written
-HTML in an app front, or when you are building **FloMorphic plugin** configuration UI. The App
-Gateway only serves static assets and proxies flow URLs; **all rich UI work happens in your
-browser bundle**, and inflow-js is the supported JavaScript stack for that in the Inflowenger
-ecosystem.
+**Canonical repo:** [github.com/Inflowenger/inflow-js](https://github.com/Inflowenger/inflow-js)
 
-## When to reach for inflow-js
+Use that repository when you want more than hand-written HTML in an app front, or when you are
+building **FloMorphic plugin** configuration UI. The App Gateway only serves static assets and
+proxies flow URLs; rich UI is built with npm packages from **inflow-js**, then registered on
+Unexos via **Apps** and `/app-gateway`.
 
-| You are building… | Start here in inflow-js |
-|-------------------|-------------------------|
-| Schema-driven forms with actions and notifications | [`@inflowenger/plugin-form-builder`](https://github.com/Inflowenger/inflow-js/tree/master/packages/plugin-form-builder) |
-| Custom plugin drawer UI (Vue / React / vanilla guest) | [`@inflowenger/plugin-sandbox`](https://github.com/Inflowenger/inflow-js/tree/master/packages/plugin-sandbox) + [`@inflowenger/ui-compile`](https://github.com/Inflowenger/inflow-js/tree/master/packages/ui-compile) |
-| Prototype schemas and sandbox guests **without** FloMorphic or a gateway | [**inflow-js lab**](https://github.com/Inflowenger/inflow-js/tree/master/lab) |
-| Trace / debug engine runs (not app-specific) | [`@inflowenger/flow-trace`](https://github.com/Inflowenger/inflow-js/tree/master/packages/flow-trace) |
+## If you develop on Unexos (dev or deployed)
 
-Human-oriented protocol docs:
+You work on **this panel origin** and **`/app-gateway`** — not another local Vite port.
 
-- [creating-plugin-forms.md](https://github.com/Inflowenger/inflow-js/blob/master/docs/creating-plugin-forms.md) — JSON Schema, `x-inflow-ui`, `@form` renderers
-- [packages/plugin-sandbox README](https://github.com/Inflowenger/inflow-js/tree/master/packages/plugin-sandbox) — `remote` vs `iframe` guests, `guest(host)` contract
+| Step | Where |
+|------|--------|
+| Package source & README | [**inflow-js on GitHub**](https://github.com/Inflowenger/inflow-js) |
+| JSON Schema / `x-inflow-ui` / `@form` | [creating-plugin-forms.md](https://github.com/Inflowenger/inflow-js/blob/master/docs/creating-plugin-forms.md) |
+| Plugin sandbox (`remote` / `iframe`, `guest(host)`) | [packages/plugin-sandbox](https://github.com/Inflowenger/inflow-js/tree/master/packages/plugin-sandbox) |
+| JSON Forms renderers | [packages/plugin-form-builder](https://github.com/Inflowenger/inflow-js/tree/master/packages/plugin-form-builder) |
+| Compile plugin guest bundles | [packages/ui-compile](https://github.com/Inflowenger/inflow-js/tree/master/packages/ui-compile) |
+| Register app on Unexos | **Apps** (`/apps`) → fronts at `/app-gateway/a/{slug}/` |
+| How apps bind flows (this repo) | [Unexos Apps tutorial](./unexos-apps.md) · [Vue fronts](./vue-front.md) |
+| Smoke-test gateway | `/app-gateway/playground` on the same host as Unexos |
 
-## Run the lab (recommended first step)
+## How inflow-js fits your work
 
-The lab is a local Vite app. It does **not** replace App Gateway testing ([playground](./playground.md)),
-but it is the fastest way to **learn and try** form-builder and sandbox before you ship a Vue SPA
-to `/a/{slug}/`.
-
-```bash
-git clone https://github.com/Inflowenger/inflow-js.git
-cd inflow-js
-pnpm install
-pnpm -r build
-pnpm --filter @inflowenger/lab dev
-```
-
-Default URL: **http://127.0.0.1:5173** (hash routes):
-
-| Lab route | What you try |
-|-----------|----------------|
-| `/#/` | Overview of packages |
-| `/#/form-builder/preview` | Live JSON Schema / UI schema → Inflow renderers |
-| `/#/form-builder/debug-enum` | Renderer regression check |
-| `/#/sandbox` | Same schema in `jsonforms`, `remote`, and `iframe` modes with Vue/React/vanilla guests |
-
-On the gateway **docs hub** (`/docs` or `/app-gateway/docs`), the **Try & test** panel links to
-these routes when your lab origin is reachable.
+| Goal | What you do |
+|------|-------------|
+| Rich **Unexos app** front | Install packages from [inflow-js](https://github.com/Inflowenger/inflow-js) in your Vite app → build → upload via **Apps** |
+| **Plugin** custom drawer | `ui-compile` + `plugin-sandbox` — runs in **FloMorphic**, see GitHub docs above |
 
 ## App Gateway vs plugin drawer
 
-Do not mix the two deployment models:
-
 | | **App Gateway front** | **FloMorphic plugin `@form` guest** |
 |--|------------------------|-------------------------------------|
-| Runs at | `/a/{slug}/` (this gateway) | FloMorphic node settings (`plugin-sandbox`) |
+| Runs at | `/app-gateway/a/{slug}/` (via Unexos) | FloMorphic node settings (`plugin-sandbox`) |
 | Entry | Normal `index.html` + Vite build | `ui-compile` → `renderer-*.js` with `guest(host)` |
-| Calls flows | `fetch` to `/a/{slug}/{path}` | Plugin actions / runtime — not gateway URLs |
+| Calls flows | `fetch` to `/app-gateway/a/{slug}/{path}` | Plugin actions / runtime — not gateway URLs |
 
-You **should still use inflow-js** for gateway apps when you want JSON Forms, shared widgets, or
-the same Vite settings as plugin authors — see [Vue fronts](./vue-front.md). Compile with a
-**standard Vite app**, not the sandbox guest entry, unless you deliberately bridge `guest(host)`.
-
-## Typical workflow
+## Typical workflow (Unexos developer)
 
 1. **Design the flow** in FloMorphic (canvas or FloMorphic MCP).
-2. **Prototype the UI** in the inflow-js lab (forms and/or sandbox pages).
-3. **Scaffold** `samples/vue-spa` or your own Vite app; optionally add `plugin-form-builder`.
-4. **Smoke-test** registration and flow POSTs on this gateway ([playground](./playground.md)).
-5. **Publish** via Unexos **Apps** or `POST /api/apps`.
+2. **Build the UI** using [inflow-js](https://github.com/Inflowenger/inflow-js) packages in your Vite project (or plain HTML for small apps).
+3. **Register** via Unexos **Apps** (or `POST /app-gateway/api/apps` on the appliance).
+4. **Test** on `/app-gateway/playground` and open `/app-gateway/a/{slug}/`.
 
 ## Read next
 
@@ -74,4 +50,4 @@ the same Vite settings as plugin authors — see [Vue fronts](./vue-front.md). C
 |-----|--------|
 | [Vue fronts](./vue-front.md) | `base: './'`, pack `dist/`, optional JSON Forms in the SPA |
 | [Unexos Apps](./unexos-apps.md) | Operator path and developer path |
-| [Playground](./playground.md) | Gateway-only samples and health checks |
+| [Playground](./playground.md) | Gateway samples on `/app-gateway` |

@@ -126,12 +126,12 @@ With the API running: **http://127.0.0.1:8095/docs** (hub) ·
 | Unexos Apps tutorial (make / use) | [`docs/unexos-apps.md`](docs/unexos-apps.md) |
 | User manual (auth, embed, API) | [`docs/manual.md`](docs/manual.md) |
 | Vue / compiled fronts | [`docs/vue-front.md`](docs/vue-front.md) |
-| **inflow-js (forms, sandbox, lab)** | [`docs/inflow-js.md`](docs/inflow-js.md) |
+| **inflow-js (forms, sandbox)** | [GitHub](https://github.com/Inflowenger/inflow-js) · [`docs/inflow-js.md`](docs/inflow-js.md) |
 | Playground + samples | [`docs/playground.md`](docs/playground.md) |
 | Agent skill (`inflow-app`) | [`skills/inflow-app/SKILL.md`](skills/inflow-app/SKILL.md) |
 | App / Unexos MCP (later) | [`docs/mcp-roadmap.md`](docs/mcp-roadmap.md) |
 
-For modern UI, use **[`docs/inflow-js.md`](docs/inflow-js.md)** → the [inflow-js](https://github.com/Inflowenger/inflow-js) lab and packages (`plugin-form-builder`, `plugin-sandbox`, `ui-compile`). App Gateway fronts are normal web apps that call `/a/…` flow URLs once built.
+For modern UI, use **[inflow-js on GitHub](https://github.com/Inflowenger/inflow-js)** (`plugin-form-builder`, `plugin-sandbox`, `ui-compile`) and [`docs/inflow-js.md`](docs/inflow-js.md) for Unexos + `/app-gateway`. App Gateway fronts are normal web apps that call `/a/…` flow URLs once built.
 
 ## Layout
 

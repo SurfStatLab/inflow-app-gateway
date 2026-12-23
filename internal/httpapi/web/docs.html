@@ -36,11 +36,7 @@
     .try-card { padding: 0.75rem; border: 1px solid var(--line); border-radius: 8px; background: #fafaf9; }
     .try-card h3 { margin: 0 0 0.35rem; font-size: 0.95rem; }
     .try-card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
-    .lab-links { display: flex; flex-wrap: wrap; gap: 0.5rem 0.85rem; margin-top: 0.5rem; font-size: 0.9rem; }
-    #lab-origin {
-      font: inherit; font-size: 0.85rem; padding: 0.2rem 0.4rem; border: 1px solid var(--line);
-      border-radius: 6px; width: min(100%, 14rem);
-    }
+    .try-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
     article.prose { max-height: none; }
     article.prose.muted { color: var(--muted); }
     article.prose :first-child { margin-top: 0; }
@@ -70,12 +66,14 @@
   <header>
     <h1>App Gateway documentation</h1>
     <p>
-      Learn how apps work, read the manuals, smoke-test this gateway, and try the inflow-js
-      form renderer and plugin sandbox lab alongside FloMorphic flows.
+      Manuals and try-it steps for **Unexos** (this origin, <code>/app-gateway</code>) — register
+      apps, test flows, and learn how <strong>inflow-js</strong> packages fit your Vite fronts
+      and FloMorphic plugin UI.
     </p>
     <nav class="links">
       <a data-gw="/playground" href="/playground">Playground</a>
       <a data-gw="/healthz" href="/healthz">Health</a>
+      <a href="https://github.com/Inflowenger/inflow-js" target="_blank" rel="noopener noreferrer">inflow-js on GitHub</a>
     </nav>
   </header>
   <main>
@@ -91,26 +89,24 @@
           </p>
         </div>
         <div class="try-card">
-          <h3>inflow-js lab <span class="muted" style="font-weight:400">(forms &amp; sandbox)</span></h3>
-          <p>
-            Local Vite app for <code>@inflowenger/plugin-form-builder</code> and
-            <code>@inflowenger/plugin-sandbox</code>. Run
-            <code>pnpm --filter @inflowenger/lab dev</code> in the inflow-js repo, then open:
-          </p>
-          <label class="muted" style="display:block;margin-top:0.5rem">
-            Lab origin
-            <input id="lab-origin" type="url" value="http://127.0.0.1:5173" spellcheck="false" />
-          </label>
-          <div class="lab-links">
-            <a id="lab-overview" target="_blank" rel="noopener">Overview</a>
-            <a id="lab-form" target="_blank" rel="noopener">Form preview</a>
-            <a id="lab-sandbox" target="_blank" rel="noopener">Sandboxed renderers</a>
+          <h3>Unexos developer <span class="muted" style="font-weight:400">(you are here)</span></h3>
+          <p id="try-panel-origin" class="muted"></p>
+          <ul style="margin:0.5rem 0 0;padding-left:1.2rem;font-size:0.9rem;color:var(--muted)">
+            <li><strong>Apps</strong> — register fronts and flow URLs (Unexos menu → Apps).</li>
+            <li><strong>inflow-js</strong> — packages and docs on
+              <a href="https://github.com/Inflowenger/inflow-js" target="_blank" rel="noopener noreferrer">GitHub</a>
+              (<a href="https://github.com/Inflowenger/inflow-js/tree/master/packages/plugin-form-builder" target="_blank" rel="noopener noreferrer">form-builder</a>,
+              <a href="https://github.com/Inflowenger/inflow-js/tree/master/packages/plugin-sandbox" target="_blank" rel="noopener noreferrer">sandbox</a>,
+              <a href="https://github.com/Inflowenger/inflow-js/blob/master/docs/creating-plugin-forms.md" target="_blank" rel="noopener noreferrer">creating-plugin-forms</a>);
+              npm install in your Vite app → upload via Apps.</li>
+            <li>Stay on this host: <code>/app-gateway/playground</code> and <code>/app-gateway/a/{slug}/</code>.</li>
+          </ul>
+          <div class="try-actions">
+            <a id="try-unexos-apps" class="btn" href="#">Unexos Apps</a>
+            <a class="btn" href="https://github.com/Inflowenger/inflow-js" target="_blank" rel="noopener noreferrer">inflow-js (GitHub)</a>
+            <button type="button" class="btn" data-doc="inflow-js.md">Gateway inflow-js guide</button>
+            <button type="button" class="btn" data-doc="unexos-apps.md">Unexos Apps tutorial</button>
           </div>
-          <p class="muted" style="margin-top:0.5rem">
-            Read the <button type="button" class="btn" data-doc="inflow-js.md" style="padding:0.15rem 0.45rem;font-size:inherit">inflow-js guide</button>
-            in this hub for when to use each package. App fronts live at <code>/a/{slug}/</code>;
-            the lab prototypes UI before you pack <code>dist/</code>.
-          </p>
         </div>
       </div>
     </section>
@@ -122,7 +118,8 @@
         <li><strong>Full manual</strong> —
           <button type="button" data-doc="manual.md">User manual</button></li>
         <li><strong>Forms &amp; sandbox (inflow-js)</strong> —
-          <button type="button" data-doc="inflow-js.md">inflow-js guide</button></li>
+          <a href="https://github.com/Inflowenger/inflow-js" target="_blank" rel="noopener noreferrer">GitHub repo</a>
+          · <button type="button" data-doc="inflow-js.md">gateway guide</button></li>
         <li><strong>Vue / Vite / React fronts</strong> —
           <button type="button" data-doc="vue-front.md">Vue fronts</button></li>
         <li><strong>Local samples</strong> —
@@ -258,21 +255,17 @@
     const healthPill = document.getElementById('try-health')
     const healthDetail = document.getElementById('try-health-detail')
     const appsCountEl = document.getElementById('try-apps-count')
-    const labOrigin = document.getElementById('lab-origin')
-    const labOverview = document.getElementById('lab-overview')
-    const labForm = document.getElementById('lab-form')
-    const labSandbox = document.getElementById('lab-sandbox')
-
-    function syncLabLinks() {
-      let base = labOrigin.value.trim().replace(/\/$/, '')
-      if (!base) base = 'http://127.0.0.1:5173'
-      labOverview.href = base + '/#/'
-      labForm.href = base + '/#/form-builder/preview'
-      labSandbox.href = base + '/#/sandbox'
+    const panelOriginEl = document.getElementById('try-panel-origin')
+    const unexosAppsEl = document.getElementById('try-unexos-apps')
+    const panelAppsPath = BASE ? '/apps' : null
+    panelOriginEl.textContent =
+      'Panel origin: ' + location.origin
+      + (BASE ? ' · gateway mount ' + BASE : ' · gateway on :8095 when Unexos proxy is off')
+    if (panelAppsPath) {
+      unexosAppsEl.href = panelAppsPath
+    } else {
+      unexosAppsEl.hidden = true
     }
-    labOrigin.addEventListener('change', syncLabLinks)
-    labOrigin.addEventListener('input', syncLabLinks)
-    syncLabLinks()
 
     async function refreshGatewayStatus() {
       try {
