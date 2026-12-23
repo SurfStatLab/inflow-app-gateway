@@ -1,4 +1,4 @@
-.PHONY: run build test sample sample-vue-flow
+.PHONY: run build test sample
 
 run:
 	go run ./cmd/api
@@ -13,8 +13,3 @@ test:
 sample:
 	chmod +x samples/leave-request/register.sh
 	./samples/leave-request/register.sh
-
-# Vue guest + FloMorphic kind=flow (needs FLOMORPHIC_URL + JWT in .env).
-sample-vue-flow:
-	chmod +x samples/vue-dq-completeness/register.sh
-	./samples/vue-dq-completeness/register.sh

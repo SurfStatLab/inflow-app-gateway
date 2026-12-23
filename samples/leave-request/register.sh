@@ -20,6 +20,7 @@ TITLE="$(printf '%s' "$RESP" | python3 -c 'import json,sys; print(json.load(sys.
 echo
 echo "created: $TITLE"
 echo "id:      $ID"
-echo "embed:   $BASE/embed/$ID"
+echo "front:   $BASE/a/leave-request/"
+echo "submit:  $BASE/a/leave-request/submit"
 echo
-echo "Open the embed URL, submit the form, and confirm the action result shows ok:true."
+echo "Open the front URL and submit the form."

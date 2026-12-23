@@ -5,283 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>App</title>
   <style>
-    :root {
-      color-scheme: light;
-      --bg: #f6f4ef;
-      --ink: #1c1917;
-      --muted: #78716c;
-      --line: #e7e5e4;
-      --accent: #0f766e;
-      --danger: #b91c1c;
-      --card: #fff;
-    }
+    :root { color-scheme: light; --bg: #f6f4ef; --ink: #1c1917; --muted: #78716c; --line: #e7e5e4; --card: #fff; }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Segoe UI", system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      min-height: 100vh;
-    }
-    header {
-      padding: 1rem 1.25rem;
-      border-bottom: 1px solid var(--line);
-      background: var(--card);
-      display: flex;
-      gap: 1rem;
-      align-items: baseline;
-      justify-content: space-between;
-    }
-    header h1 {
-      margin: 0;
-      font-size: 1.1rem;
-      font-weight: 650;
-    }
-    header .meta { color: var(--muted); font-size: 0.85rem; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+    header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); background: var(--card); }
+    header h1 { margin: 0; font-size: 1.1rem; }
+    header p { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.85rem; }
     main { padding: 1.25rem; max-width: 720px; margin: 0 auto; }
-    #mount {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 1.25rem;
-      min-height: 12rem;
-    }
-    #status {
-      margin-top: 0.75rem;
-      font-size: 0.9rem;
-      color: var(--muted);
-      white-space: pre-wrap;
-    }
-    #status.err { color: var(--danger); }
-    button.action {
-      appearance: none;
-      border: 0;
-      background: var(--accent);
-      color: #fff;
-      border-radius: 8px;
-      padding: 0.55rem 0.9rem;
-      font: inherit;
-      cursor: pointer;
-      margin: 0.35rem 0.35rem 0 0;
-    }
-    button.action:disabled { opacity: 0.55; cursor: default; }
-    .actions { margin-top: 1rem; }
-    .fallback label {
-      display: block;
-      font-size: 0.85rem;
-      margin: 0.65rem 0 0.25rem;
-      color: var(--muted);
-    }
-    .fallback input, .fallback textarea {
-      width: 100%;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 0.55rem 0.7rem;
-      font: inherit;
-      background: #fff;
-    }
+    a { color: #0f766e; }
+    code { font-size: 0.85rem; }
+    li { margin: 0.4rem 0; }
   </style>
 </head>
 <body>
   <header>
-    <h1 id="title">Loading…</h1>
-    <div class="meta" id="meta"></div>
+    <h1>{{.Title}}</h1>
+    <p>This app is a set of short URLs. Open the front, or call a flow route from any client.</p>
   </header>
   <main>
-    <div id="mount"></div>
-    <div class="actions" id="actions"></div>
-    <div id="status"></div>
+    <p>Front: <a href="{{.PublicPath}}/"><code>{{.PublicPath}}/</code></a></p>
+    <ul>
+      {{range .Routes}}
+      <li><code>{{.Methods}} {{.PublicPath}}</code> — {{.Title}}</li>
+      {{end}}
+    </ul>
   </main>
-  <script>
-    const APP_ID = {{printf "%q" .AppID}};
-    // Works at /embed/:id (direct gateway) and /app-gateway/embed/:id (Vite proxy).
-    const API_BASE = location.pathname.replace(/\/embed\/[^/]+\/?$/, "");
-
-    const titleEl = document.getElementById("title");
-    const metaEl = document.getElementById("meta");
-    const mountEl = document.getElementById("mount");
-    const actionsEl = document.getElementById("actions");
-    const statusEl = document.getElementById("status");
-
-    function setStatus(msg, isErr) {
-      statusEl.textContent = msg || "";
-      statusEl.classList.toggle("err", !!isErr);
-    }
-
-    async function loadApp() {
-      const res = await fetch(`${API_BASE}/api/apps/${encodeURIComponent(APP_ID)}`);
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || res.statusText || `HTTP ${res.status}`);
-      }
-      return res.json();
-    }
-
-    async function invokeAction(actionId, entry) {
-      const res = await fetch(
-        `${API_BASE}/api/apps/${encodeURIComponent(APP_ID)}/actions/${encodeURIComponent(actionId)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ entry: entry || {} }),
-        }
-      );
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.ok === false) {
-        throw new Error(data.error || res.statusText);
-      }
-      return data;
-    }
-
-    function schemaDefaults(schemaRaw) {
-      let schema = {};
-      try { schema = typeof schemaRaw === "string" ? JSON.parse(schemaRaw || "{}") : (schemaRaw || {}); }
-      catch { schema = {}; }
-      const props = schema.properties || {};
-      const entry = {};
-      for (const [key, def] of Object.entries(props)) {
-        if (def && Object.prototype.hasOwnProperty.call(def, "default")) {
-          entry[key] = def.default;
-        } else if (def && def.type === "boolean") {
-          entry[key] = false;
-        } else {
-          entry[key] = "";
-        }
-      }
-      return { schema, entry };
-    }
-
-    function renderFallback(app) {
-      const { schema, entry } = schemaDefaults(app.form && app.form.jsonschema);
-      const form = document.createElement("form");
-      form.className = "fallback";
-      form.addEventListener("submit", (e) => e.preventDefault());
-
-      const props = schema.properties || {};
-      const keys = Object.keys(props);
-      if (keys.length === 0) {
-        const p = document.createElement("p");
-        p.style.color = "var(--muted)";
-        p.textContent = "No schema fields. Use an action to call the backend.";
-        form.appendChild(p);
-      }
-      for (const key of keys) {
-        const def = props[key] || {};
-        const label = document.createElement("label");
-        label.textContent = def.title || key;
-        label.htmlFor = `f-${key}`;
-        form.appendChild(label);
-        const input = document.createElement(def.type === "string" && (def.maxLength || 0) > 120 ? "textarea" : "input");
-        input.id = `f-${key}`;
-        input.name = key;
-        if (input.tagName === "INPUT") {
-          input.type = def.type === "number" || def.type === "integer" ? "number" : "text";
-        }
-        input.value = entry[key] == null ? "" : String(entry[key]);
-        input.addEventListener("input", () => {
-          entry[key] = input.type === "number" ? Number(input.value) : input.value;
-        });
-        form.appendChild(input);
-      }
-      mountEl.replaceChildren(form);
-      return () => ({ ...entry });
-    }
-
-    async function mountRenderer(app) {
-      const renderer = app.form && app.form.renderer;
-      if (!renderer || renderer.type === "jsonforms" || (!renderer.code && !renderer.module)) {
-        return renderFallback(app);
-      }
-
-      let mod;
-      if (renderer.code) {
-        const blob = new Blob([renderer.code], { type: "text/javascript" });
-        const url = URL.createObjectURL(blob);
-        try {
-          mod = await import(url);
-        } finally {
-          URL.revokeObjectURL(url);
-        }
-      } else {
-        mod = await import(renderer.module);
-      }
-
-      const guest = mod.default || mod;
-      const host = {
-        root: mountEl,
-        schema: app.form.jsonschema,
-        ui: app.form.jsonui,
-        app,
-        async callAction(actionId, entry) {
-          return invokeAction(actionId, entry);
-        },
-      };
-
-      if (typeof guest === "function") {
-        const api = await guest(host);
-        if (api && typeof api.getValues === "function") {
-          return () => api.getValues();
-        }
-        if (api && typeof api === "object" && api.values) {
-          return () => api.values;
-        }
-      } else if (guest && typeof guest.mount === "function") {
-        const api = await guest.mount(host);
-        if (api && typeof api.getValues === "function") {
-          return () => api.getValues();
-        }
-      }
-
-      // Renderer mounted without a values API — actions send empty entry.
-      return () => ({});
-    }
-
-    function renderActions(app, getEntry) {
-      actionsEl.replaceChildren();
-      const list = Array.isArray(app.actions) ? app.actions : [];
-      if (list.length === 0) {
-        const hint = document.createElement("div");
-        hint.style.color = "var(--muted)";
-        hint.textContent = "No actions bound to this app.";
-        actionsEl.appendChild(hint);
-        return;
-      }
-      for (const action of list) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "action";
-        btn.textContent = action.title || action.id;
-        btn.addEventListener("click", async () => {
-          btn.disabled = true;
-          setStatus(`Running ${action.id}…`);
-          try {
-            const entry = typeof getEntry === "function" ? getEntry() : {};
-            const result = await invokeAction(action.id, entry);
-            setStatus(JSON.stringify(result, null, 2));
-          } catch (err) {
-            setStatus(String(err.message || err), true);
-          } finally {
-            btn.disabled = false;
-          }
-        });
-        actionsEl.appendChild(btn);
-      }
-    }
-
-    (async () => {
-      try {
-        const app = await loadApp();
-        titleEl.textContent = app.title || "App";
-        metaEl.textContent = `${app.status || "draft"} · ${APP_ID}`;
-        document.title = app.title || "App";
-        const getEntry = await mountRenderer(app);
-        renderActions(app, getEntry);
-        setStatus("Ready.");
-      } catch (err) {
-        titleEl.textContent = "Failed to load";
-        setStatus(String(err.message || err), true);
-      }
-    })();
-  </script>
 </body>
 </html>

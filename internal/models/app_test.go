@@ -2,18 +2,27 @@ package models
 
 import "testing"
 
-func TestAppInputValidate(t *testing.T) {
+func TestAppInputValidateFlowAndFront(t *testing.T) {
 	in := AppInput{
-		Title:  "Demo",
+		Title:  "Leave",
+		Slug:   "leave-request",
 		Status: "",
-		Form: Form{
-			Renderer: &Renderer{
-				Type: "remote",
-				Code: "export default async function guest() { return {}; }",
+		Auth:   AppAuth{Mode: AuthModeOpen},
+		Routes: []Route{
+			{
+				Path: "",
+				Kind: RouteKindFront,
+				Front: &FrontTarget{
+					Files: map[string]FrontFile{
+						"index.html": {Body: "<html></html>"},
+					},
+				},
 			},
-		},
-		Actions: []Action{
-			{ID: "submit", Kind: "http", HTTP: &HTTPTarget{URL: "https://example.com"}},
+			{
+				Path: "submit",
+				Kind: RouteKindFlow,
+				Flow: &FlowTarget{FlowID: "flow_1"},
+			},
 		},
 	}
 	if err := in.Validate(); err != nil {
@@ -22,32 +31,67 @@ func TestAppInputValidate(t *testing.T) {
 	if in.Status != StatusDraft {
 		t.Fatalf("status: got %q", in.Status)
 	}
-	if in.Actions[0].HTTP.Method != "POST" {
-		t.Fatalf("method: got %q", in.Actions[0].HTTP.Method)
+	if in.Routes[1].Flow.ContextMode != ContextNew {
+		t.Fatalf("context mode: got %q", in.Routes[1].Flow.ContextMode)
+	}
+	if in.Routes[1].Methods[0] != "POST" {
+		t.Fatalf("method: got %v", in.Routes[1].Methods)
 	}
 }
 
-func TestAppInputValidateRejectsBadRenderer(t *testing.T) {
+func TestAppInputValidateRequiredAuth(t *testing.T) {
 	in := AppInput{
-		Title: "x",
-		Form: Form{
-			Renderer: &Renderer{Type: "remote", Code: "function nope() {}"},
+		Title: "Secure",
+		Auth:  AppAuth{Mode: AuthModeRequired, Method: AuthJWT, Secret: "pem-or-secret"},
+		Routes: []Route{
+			{Path: "run", Kind: RouteKindFlow, Flow: &FlowTarget{FlowID: "f1"}},
 		},
 	}
+	if err := in.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	if in.Auth.HeaderKey != "Authorization" {
+		t.Fatalf("header: %q", in.Auth.HeaderKey)
+	}
+}
+
+func TestAppInputValidateRejectsOpenWithoutRoutes(t *testing.T) {
+	in := AppInput{Title: "x"}
 	if err := in.Validate(); err == nil {
 		t.Fatal("expected error")
 	}
 }
 
-func TestAppInputValidateDuplicateAction(t *testing.T) {
+func TestAppInputMigratesLegacyActions(t *testing.T) {
 	in := AppInput{
-		Title: "x",
+		Title: "Legacy",
 		Actions: []Action{
-			{ID: "a", Kind: "http", HTTP: &HTTPTarget{URL: "https://example.com"}},
-			{ID: "a", Kind: "http", HTTP: &HTTPTarget{URL: "https://example.com"}},
+			{ID: "submit", Kind: "flow", Flow: &LegacyFlow{FlowID: "f1", ContextID: "c1"}},
 		},
 	}
-	if err := in.Validate(); err == nil {
-		t.Fatal("expected duplicate error")
+	if err := in.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	if len(in.Routes) != 1 || in.Routes[0].Path != "submit" {
+		t.Fatalf("routes: %+v", in.Routes)
+	}
+	if in.Routes[0].Flow.ContextMode != ContextExisting {
+		t.Fatalf("expected existing context, got %q", in.Routes[0].Flow.ContextMode)
+	}
+}
+
+func TestMatchFrontAndFlow(t *testing.T) {
+	doc := AppDocument{
+		Routes: []Route{
+			{Path: "", Kind: RouteKindFront, Front: &FrontTarget{Entry: "index.html"}},
+			{Path: "submit", Kind: RouteKindFlow, Methods: []string{"POST"}, Flow: &FlowTarget{FlowID: "f"}},
+		},
+	}
+	if doc.MatchFlow("POST", "submit") == nil {
+		t.Fatal("expected flow match")
+	}
+	front, rest := doc.MatchFront("app.js")
+	if front == nil || rest != "app.js" {
+		t.Fatalf("front=%v rest=%q", front, rest)
 	}
 }

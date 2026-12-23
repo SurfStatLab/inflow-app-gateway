@@ -3,7 +3,6 @@ package main
 import (
 	"log"
 
-	"github.com/Inflowenger/inflow-app-gateway/internal/actions"
 	"github.com/Inflowenger/inflow-app-gateway/internal/config"
 	"github.com/Inflowenger/inflow-app-gateway/internal/flomorphic"
 	"github.com/Inflowenger/inflow-app-gateway/internal/httpapi"
@@ -23,11 +22,10 @@ func main() {
 	if flo != nil {
 		log.Printf("FloMorphic client configured at %s", cfg.FlomorphicURL)
 	} else {
-		log.Printf("FloMorphic not configured — flow actions will return 503 until FLOMORPHIC_URL is set")
+		log.Printf("FloMorphic not configured — flow URLs will fail until FLOMORPHIC_URL is set")
 	}
 
-	dispatcher := actions.New(flo, cfg.HTTPTimeoutSec)
-	srv := httpapi.New(cfg, st, dispatcher)
+	srv := httpapi.New(cfg, st, flo)
 	if err := srv.Listen(); err != nil {
 		log.Fatalf("listen: %v", err)
 	}

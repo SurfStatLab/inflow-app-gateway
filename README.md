@@ -1,50 +1,57 @@
 # inflow-app-gateway
 
-Standalone **App Gateway** for Inflowenger: register embeddable apps (schema +
-optional JS/Vue/React renderer + named actions) and serve them by stable id.
+Standalone **App Gateway** for Inflowenger. An app is a set of short URLs:
 
-Unexos (and other products) can call this API later for “Add app”. The gateway
-only needs FloMorphic when an action has `kind: "flow"`.
+- **Flow routes** — a path such as `/a/leave-request/submit` mapped to a
+  FloMorphic flow, the same idea as a FloMorphic webhook (`/hooks/:slug`).
+- **GET front routes** — HTML/JS/CSS (hosted files or a remote module URL)
+  that a browser, iframe embed, or client-side app loads.
 
-## Status — step 1
+Client code does **not** fetch a list of named actions. It calls the published
+URLs. Auth on those URLs is delegated to the FloMorphic webhook bound to each
+flow: open (`none` + gateway IP allow-list) or required (`static`, `basic`,
+`jwt`, `hmac`). The gateway does not reimplement those methods.
 
-- `POST /api/apps` — create app (minted UUID is the embed key)
+## Status
+
+- `POST /api/apps` — create app
 - `GET /api/apps`, `GET/PUT/DELETE /api/apps/:id`
-- `GET /embed/:id` — thin HTML shell that loads the app and mounts the guest
-- `POST /api/apps/:id/actions/:actionId` — invoke `flow` or `http` actions
+- `GET /a/:key/` and `GET /a/:key/*` — serve the front
+- `ALL /a/:key/:path` — proxy a flow route to FloMorphic `/hooks/:slug`
+- `GET /embed/:id` — redirect to the front, or list the app's URLs
 
-### Auth (deferred)
+`:key` is the app slug when set, otherwise the minted id.
 
-**This service has no authentication or authorization yet.** Anyone who can
-reach the port can create, read, update, delete, and invoke apps. Do not expose
-it on a public network.
+### Auth
 
-A later Unexos admin flow will let operators select an **external auth system**;
-the gateway should accept tokens from that IdP rather than implement login
-itself. CORS is open (`CORS_ORIGINS=*`) for embed hosts until then.
+Flow URLs inherit the app policy:
 
-### Security notes for early use
+| App mode | FloMorphic webhook |
+|----------|--------------------|
+| `open` | `auth.method = none`, IP allow-list = gateway egress (`FLOMORPHIC_HOOK_ALLOW_IP`) |
+| `required` | `static` / `basic` / `jwt` / `hmac` — the gateway forwards the credential headers |
 
-- `kind: "http"` actions can call arbitrary URLs (SSRF risk). Add an allow-list
-  before production.
-- Renderer `code` runs in the embed page as an ES module (blob URL). Treat
-  authoring as trusted-admin until sandbox + integrity enforcement lands.
+FloMorphic JWT verification uses a shared HMAC secret or a PEM public key. It
+is not JWKS. JWKS would be a later gateway addition if an IdP requires it.
+
+The **admin** `/api/apps` CRUD is still unauthenticated. Do not expose the
+gateway on a public network until that lands.
+
+A FloMorphic flow can have only one trigger. Binding a flow that already has a
+schedule fails; an existing webhook is reused and updated to the app policy.
+
+GET front files are public so an embed or SPA can load. Mutating flow URLs
+carry the app auth policy.
+
+### Security notes
+
+- Front file bodies are stored as text (2 MiB cap). Treat authoring as
+  trusted-admin until sandboxing lands.
+- Admin CRUD has no auth yet.
 
 ## Stack
 
 Go 1.27 · Fiber v3 · SQLite (`modernc.org/sqlite`, no CGO)
-
-## Sample (end-to-end)
-
-With the gateway running in one terminal (`make run`), in another:
-
-```bash
-make sample
-```
-
-That registers [`samples/leave-request`](samples/leave-request) and prints an
-`/embed/<id>` URL. Open it, submit the form, and confirm the action result
-shows `ok: true` (httpbin echo).
 
 ## Run
 
@@ -62,8 +69,9 @@ Default listen: `:8095`. Database file: `data/apps.db`.
 | `LISTEN_ADDR` | `:8095` | HTTP bind |
 | `DATABASE_PATH` | `data/apps.db` | SQLite path |
 | `CORS_ORIGINS` | `*` | Comma-separated origins |
-| `FLOMORPHIC_URL` | _(empty)_ | FloMorphic API base for `flow` actions |
-| `FLOMORPHIC_JWT_SECRET` | _(empty)_ | Shared secret to mint admin bearer for FloMorphic |
+| `FLOMORPHIC_URL` | _(empty)_ | FloMorphic API base |
+| `FLOMORPHIC_JWT_SECRET` | _(empty)_ | Shared secret to mint admin bearer for FloMorphic trigger CRUD |
+| `FLOMORPHIC_HOOK_ALLOW_IP` | `127.0.0.1,::1` | IPs FloMorphic accepts for open-app webhook proxy |
 | `HTTP_TIMEOUT_SEC` | `20` | Outbound HTTP / FloMorphic timeout |
 
 ## App document
@@ -72,21 +80,25 @@ Default listen: `:8095`. Database file: `data/apps.db`.
 {
   "title": "Leave request",
   "slug": "leave-request",
-  "status": "draft",
-  "form": {
-    "jsonschema": "{\"type\":\"object\",\"properties\":{\"days\":{\"type\":\"integer\",\"title\":\"Days\"}}}",
-    "renderer": {
-      "type": "remote",
-      "framework": "js",
-      "code": "export default async function guest(host) { host.root.textContent = 'Hello'; return { getValues: () => ({ days: 1 }) }; }"
-    }
-  },
-  "actions": [
+  "status": "published",
+  "auth": { "mode": "open" },
+  "routes": [
     {
-      "id": "submit",
-      "title": "Submit",
-      "kind": "http",
-      "http": { "method": "POST", "url": "https://httpbin.org/post" }
+      "path": "",
+      "kind": "front",
+      "front": {
+        "entry": "index.html",
+        "files": {
+          "index.html": { "contentType": "text/html; charset=utf-8", "body": "<!DOCTYPE html>…" },
+          "app.js": { "contentType": "text/javascript; charset=utf-8", "body": "fetch('/a/leave-request/submit', { method: 'POST', body: '{}' })" }
+        }
+      }
+    },
+    {
+      "path": "submit",
+      "kind": "flow",
+      "methods": ["POST"],
+      "flow": { "flowId": "flow_…", "contextMode": "new" }
     }
   ]
 }
@@ -100,7 +112,8 @@ curl -sS -X POST http://127.0.0.1:8095/api/apps \
   -d @app.json
 ```
 
-Open `http://127.0.0.1:8095/embed/<id>` or iframe that URL from another host.
+Open `http://127.0.0.1:8095/a/leave-request/` or iframe that URL. The page's
+JS posts to `/a/leave-request/submit`.
 
 ## Layout
 
@@ -110,12 +123,6 @@ internal/config
 internal/models
 internal/store
 internal/flomorphic
-internal/actions
+internal/hooks
 internal/httpapi          # Fiber routes + embedded web/embed.html
 ```
-
-## Later
-
-- Unexos “App” menu + Add app UI calling this API
-- External IdP selection in Unexos; gateway JWT/OAuth middleware
-- Publish/draft gating, renderer integrity, HTTP allow-lists

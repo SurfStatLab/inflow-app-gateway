@@ -21,9 +21,9 @@ func TestCreateGetUpdateDelete(t *testing.T) {
 		Title:  "Leave",
 		Slug:   "leave",
 		Status: models.StatusDraft,
-		Form:   models.Form{JSONSchema: `{"type":"object"}`},
-		Actions: []models.Action{
-			{ID: "ping", Kind: models.ActionKindHTTP, HTTP: &models.HTTPTarget{Method: "GET", URL: "https://example.com"}},
+		Auth:   models.AppAuth{Mode: models.AuthModeOpen, Method: models.AuthNone},
+		Routes: []models.Route{
+			{Path: "submit", Kind: models.RouteKindFlow, Methods: []string{"POST"}, Flow: &models.FlowTarget{FlowID: "f1", ContextMode: models.ContextNew}},
 		},
 	})
 	if err != nil {
@@ -33,7 +33,7 @@ func TestCreateGetUpdateDelete(t *testing.T) {
 		t.Fatal("expected minted id")
 	}
 
-	got, err := st.Get(ctx, doc.ID)
+	got, err := st.GetByKey(ctx, "leave")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,8 +45,8 @@ func TestCreateGetUpdateDelete(t *testing.T) {
 		Title:  "Leave v2",
 		Slug:   "leave",
 		Status: models.StatusPublished,
-		Form:   models.Form{},
-		Actions: []models.Action{},
+		Auth:   models.AppAuth{Mode: models.AuthModeOpen, Method: models.AuthNone},
+		Routes: []models.Route{},
 	})
 	if err != nil {
 		t.Fatal(err)
