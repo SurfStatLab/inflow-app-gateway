@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>App Gateway docs</title>
   <style>
-    :root { color-scheme: light; --bg: #f6f4ef; --ink: #1c1917; --muted: #78716c; --line: #e7e5e4; --card: #fff; --ok: #0f766e; --code: #f5f5f4; }
+    :root { color-scheme: light; --bg: #f6f4ef; --ink: #1c1917; --muted: #78716c; --line: #e7e5e4; --card: #fff; --ok: #0f766e; --err: #b91c1c; --code: #f5f5f4; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
     header { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--line); background: var(--card); }
     header h1 { margin: 0; font-size: 1.25rem; }
-    header p { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.9rem; max-width: 48rem; }
-    main { padding: 1.25rem 1.5rem; max-width: 48rem; margin: 0 auto; }
+    header p { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.9rem; max-width: 52rem; }
+    main { padding: 1.25rem 1.5rem; max-width: 52rem; margin: 0 auto; }
     section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.15rem; margin-bottom: 1rem; }
     h2 { margin: 0 0 0.65rem; font-size: 1rem; }
     ul { margin: 0.35rem 0 0; padding-left: 1.2rem; }
@@ -20,11 +20,6 @@
     code { font-size: 0.85em; background: var(--code); padding: 0.1rem 0.35rem; border-radius: 4px; }
     .muted { color: var(--muted); font-size: 0.9rem; }
     nav.links { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 0.75rem; }
-    pre.doc {
-      margin: 0; padding: 1rem; background: var(--code); border-radius: 8px;
-      overflow: auto; white-space: pre-wrap; word-break: break-word;
-      font-size: 0.82rem; line-height: 1.45; max-height: 70vh;
-    }
     .toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem; }
     button, .btn {
       font: inherit; padding: 0.4rem 0.7rem; border-radius: 8px; border: 1px solid var(--line);
@@ -32,15 +27,51 @@
     }
     button:hover, .btn:hover { background: #fafaf9; }
     button.active { border-color: var(--ok); color: var(--ok); }
+    .pill {
+      display: inline-block; font-size: 0.75rem; padding: 0.15rem 0.45rem; border-radius: 6px;
+      background: #ecfdf5; color: var(--ok); font-weight: 600;
+    }
+    .pill.bad { background: #fef2f2; color: var(--err); }
+    .try-grid { display: grid; gap: 0.85rem; margin-top: 0.5rem; }
+    .try-card { padding: 0.75rem; border: 1px solid var(--line); border-radius: 8px; background: #fafaf9; }
+    .try-card h3 { margin: 0 0 0.35rem; font-size: 0.95rem; }
+    .try-card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    .lab-links { display: flex; flex-wrap: wrap; gap: 0.5rem 0.85rem; margin-top: 0.5rem; font-size: 0.9rem; }
+    #lab-origin {
+      font: inherit; font-size: 0.85rem; padding: 0.2rem 0.4rem; border: 1px solid var(--line);
+      border-radius: 6px; width: min(100%, 14rem);
+    }
+    article.prose { max-height: none; }
+    article.prose.muted { color: var(--muted); }
+    article.prose :first-child { margin-top: 0; }
+    article.prose :last-child { margin-bottom: 0; }
+    article.prose h1 { font-size: 1.35rem; margin: 1.25rem 0 0.65rem; line-height: 1.25; }
+    article.prose h2 { font-size: 1.1rem; margin: 1.15rem 0 0.5rem; }
+    article.prose h3 { font-size: 1rem; margin: 1rem 0 0.45rem; }
+    article.prose p, article.prose ul, article.prose ol { margin: 0.65rem 0; }
+    article.prose ul, article.prose ol { padding-left: 1.35rem; }
+    article.prose li { margin: 0.3rem 0; }
+    article.prose blockquote {
+      margin: 0.75rem 0; padding: 0.5rem 0.85rem; border-left: 3px solid var(--ok);
+      background: #fafaf9; color: var(--muted);
+    }
+    article.prose pre {
+      margin: 0.75rem 0; padding: 0.85rem 1rem; background: var(--code); border-radius: 8px;
+      overflow: auto; font-size: 0.82rem; line-height: 1.45;
+    }
+    article.prose pre code { background: none; padding: 0; font-size: inherit; }
+    article.prose table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 0.75rem 0; }
+    article.prose th, article.prose td { border: 1px solid var(--line); padding: 0.4rem 0.55rem; text-align: left; }
+    article.prose th { background: #fafaf9; }
+    article.prose hr { border: 0; border-top: 1px solid var(--line); margin: 1.25rem 0; }
   </style>
 </head>
 <body>
   <header>
     <h1>App Gateway documentation</h1>
     <p>
-      How to make and use apps: FloMorphic owns business logic; this gateway publishes
-      fronts and flow URLs; Unexos Apps is the operator UI. MCP for apps/dashboards/charts
-      comes later — these pages are the source of truth until then.
+      Learn how apps work, read the manuals, smoke-test this gateway, and try the inflow-js
+      form renderer and plugin sandbox lab alongside FloMorphic flows.
     </p>
     <nav class="links">
       <a data-gw="/playground" href="/playground">Playground</a>
@@ -49,13 +80,49 @@
   </header>
   <main>
     <section>
+      <h2>Try &amp; test</h2>
+      <div class="try-grid">
+        <div class="try-card">
+          <h3>This gateway <span id="try-health" class="pill">checking…</span></h3>
+          <p id="try-health-detail">Health and registered apps on this origin.</p>
+          <p style="margin-top:0.5rem">
+            <a class="btn" data-gw="/playground" href="/playground">Open playground</a>
+            <span class="muted" id="try-apps-count"></span>
+          </p>
+        </div>
+        <div class="try-card">
+          <h3>inflow-js lab <span class="muted" style="font-weight:400">(forms &amp; sandbox)</span></h3>
+          <p>
+            Local Vite app for <code>@inflowenger/plugin-form-builder</code> and
+            <code>@inflowenger/plugin-sandbox</code>. Run
+            <code>pnpm --filter @inflowenger/lab dev</code> in the inflow-js repo, then open:
+          </p>
+          <label class="muted" style="display:block;margin-top:0.5rem">
+            Lab origin
+            <input id="lab-origin" type="url" value="http://127.0.0.1:5173" spellcheck="false" />
+          </label>
+          <div class="lab-links">
+            <a id="lab-overview" target="_blank" rel="noopener">Overview</a>
+            <a id="lab-form" target="_blank" rel="noopener">Form preview</a>
+            <a id="lab-sandbox" target="_blank" rel="noopener">Sandboxed renderers</a>
+          </div>
+          <p class="muted" style="margin-top:0.5rem">
+            Read the <button type="button" class="btn" data-doc="inflow-js.md" style="padding:0.15rem 0.45rem;font-size:inherit">inflow-js guide</button>
+            in this hub for when to use each package. App fronts live at <code>/a/{slug}/</code>;
+            the lab prototypes UI before you pack <code>dist/</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+    <section>
       <h2>Start here</h2>
       <ul>
         <li><strong>Unexos operators &amp; builders</strong> —
-          <button type="button" data-doc="unexos-apps.md">Unexos Apps tutorial</button>
-          (<code>unexos-apps.md</code>)</li>
+          <button type="button" data-doc="unexos-apps.md">Unexos Apps tutorial</button></li>
         <li><strong>Full manual</strong> —
           <button type="button" data-doc="manual.md">User manual</button></li>
+        <li><strong>Forms &amp; sandbox (inflow-js)</strong> —
+          <button type="button" data-doc="inflow-js.md">inflow-js guide</button></li>
         <li><strong>Vue / Vite / React fronts</strong> —
           <button type="button" data-doc="vue-front.md">Vue fronts</button></li>
         <li><strong>Local samples</strong> —
@@ -87,16 +154,13 @@
         <strong id="doc-title">Pick a document</strong>
         <a id="doc-raw" class="btn" href="#" hidden>Raw .md</a>
       </div>
-      <pre id="doc-body" class="doc muted">Select a document above to read it here.</pre>
+      <article id="doc-body" class="prose muted"><p>Select a document above to read it here.</p></article>
     </section>
   </main>
-  <script>
-    /**
-     * When Unexos (Vite or nginx) proxies this UI under /app-gateway, root-absolute
-     * links like /playground hit the Vue SPA and redirect to Dashboards.
-     * Infer the mount prefix from the current path so the same HTML works standalone
-     * on :8095 and behind /app-gateway.
-     */
+  <script type="module">
+    import { marked } from 'https://esm.sh/marked@15.0.6'
+    import DOMPurify from 'https://esm.sh/dompurify@3.2.4'
+
     function gatewayBase() {
       let p = location.pathname
       if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1)
@@ -105,8 +169,35 @@
     }
     const BASE = gatewayBase()
     function gw(path) {
-      if (!path.startsWith('/')) path = '/' + path
-      return BASE + path
+      const q = path.indexOf('?')
+      const pathname = q >= 0 ? path.slice(0, q) : path
+      const search = q >= 0 ? path.slice(q) : ''
+      const abs = pathname.startsWith('/') ? pathname : '/' + pathname
+      return BASE + abs + search
+    }
+
+    function rewriteDocHref(href) {
+      if (!href || href.startsWith('#')) return href
+      if (/^https?:\/\//i.test(href)) return href
+      const mdName = href.match(/(?:^|\/)([^/?#]+\.md)(?:[?#].*)?$/)
+      if (mdName) return gw('/docs?doc=' + encodeURIComponent(mdName[1]))
+      if (href.startsWith('/')) return gw(href)
+      return href
+    }
+
+    marked.use({
+      renderer: {
+        link({ href, title, tokens }) {
+          const dest = rewriteDocHref(href)
+          const label = this.parser.parseInline(tokens)
+          const t = title ? ' title="' + escapeAttr(title) + '"' : ''
+          return '<a href="' + escapeAttr(dest) + '"' + t + '>' + label + '</a>'
+        },
+      },
+    })
+
+    function escapeAttr(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;')
     }
 
     document.querySelectorAll('[data-gw]').forEach((a) => {
@@ -123,23 +214,96 @@
       titleEl.textContent = name
       rawEl.hidden = false
       rawEl.href = gw('/docs/' + name)
-      bodyEl.textContent = 'Loading…'
+      bodyEl.innerHTML = '<p>Loading…</p>'
       bodyEl.classList.add('muted')
+
+      const url = new URL(location.href)
+      url.searchParams.set('doc', name)
+      history.replaceState({ doc: name }, '', url)
+
       try {
         const res = await fetch(gw('/docs/' + encodeURIComponent(name)))
         if (!res.ok) throw new Error(await res.text())
-        bodyEl.textContent = await res.text()
+        const md = await res.text()
+        const html = DOMPurify.sanitize(marked.parse(md), { USE_PROFILES: { html: true } })
+        bodyEl.innerHTML = html
         bodyEl.classList.remove('muted')
       } catch (e) {
-        bodyEl.textContent = String(e)
+        bodyEl.innerHTML = '<p>' + escapeAttr(String(e)) + '</p>'
       }
     }
+
+    bodyEl.addEventListener('click', (ev) => {
+      const a = ev.target.closest('a')
+      if (!a || !bodyEl.contains(a)) return
+      const href = a.getAttribute('href')
+      if (!href) return
+      try {
+        const u = new URL(href, location.origin)
+        if (u.origin !== location.origin) return
+        const doc = u.searchParams.get('doc')
+        if (doc && (u.pathname.endsWith('/docs') || u.pathname.endsWith('/docs/'))) {
+          ev.preventDefault()
+          loadDoc(doc)
+        }
+      } catch (_) { /* external or malformed */ }
+    })
 
     buttons.forEach((b) => b.addEventListener('click', () => loadDoc(b.getAttribute('data-doc'))))
 
     const q = new URLSearchParams(location.search).get('doc')
     if (q) loadDoc(q)
     else loadDoc('unexos-apps.md')
+
+    const healthPill = document.getElementById('try-health')
+    const healthDetail = document.getElementById('try-health-detail')
+    const appsCountEl = document.getElementById('try-apps-count')
+    const labOrigin = document.getElementById('lab-origin')
+    const labOverview = document.getElementById('lab-overview')
+    const labForm = document.getElementById('lab-form')
+    const labSandbox = document.getElementById('lab-sandbox')
+
+    function syncLabLinks() {
+      let base = labOrigin.value.trim().replace(/\/$/, '')
+      if (!base) base = 'http://127.0.0.1:5173'
+      labOverview.href = base + '/#/'
+      labForm.href = base + '/#/form-builder/preview'
+      labSandbox.href = base + '/#/sandbox'
+    }
+    labOrigin.addEventListener('change', syncLabLinks)
+    labOrigin.addEventListener('input', syncLabLinks)
+    syncLabLinks()
+
+    async function refreshGatewayStatus() {
+      try {
+        const hres = await fetch(gw('/healthz'))
+        const hdata = await hres.json()
+        if (!hdata.ok) throw new Error('health not ok')
+        healthPill.textContent = 'ok'
+        healthPill.classList.remove('bad')
+        healthDetail.textContent = BASE
+          ? 'Gateway reachable under ' + BASE + '.'
+          : 'Gateway reachable on this origin.'
+      } catch (e) {
+        healthPill.textContent = 'down'
+        healthPill.classList.add('bad')
+        healthDetail.textContent = String(e)
+        appsCountEl.textContent = ''
+        return
+      }
+      try {
+        const res = await fetch(gw('/api/apps'))
+        if (!res.ok) throw new Error(await res.text())
+        const apps = await res.json()
+        const n = apps.length
+        appsCountEl.textContent = n
+          ? ' · ' + n + ' registered app' + (n === 1 ? '' : 's')
+          : ' · no apps yet (see playground samples)'
+      } catch (e) {
+        appsCountEl.textContent = ' · could not list apps'
+      }
+    }
+    refreshGatewayStatus()
   </script>
 </body>
 </html>
